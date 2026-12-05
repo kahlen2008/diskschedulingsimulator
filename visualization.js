@@ -101,7 +101,7 @@ export function renderDiskTrack(container, { config, requests, states, head, see
     .sort((a, b) => a.cylinder - b.cylinder || a.index - b.index)
     .map((req) => {
       const px = x(req.cylinder);
-      let row = rowLastX.findIndex((lastX) => px - lastX >= 30);
+      let row = rowLastX.findIndex((lastX) => px - lastX >= 40);
       if (row === -1) {
         row = rowLastX.length;
         rowLastX.push(px);

@@ -45,6 +45,7 @@ const DEFAULT_CONFIG = {
 const SAMPLE_DATASETS = {
   mixed: {
     label: 'Mixed workload',
+    description: '8 requests with long and short jobs spread across the disk. Shows that SJF is not always best: here FCFS moves the head least and waits least, while RR responds first but moves the most.',
     config: { ...DEFAULT_CONFIG },
     requests: [
       [0, 98, 45], [2, 104, 8], [5, 60, 20], [10, 65, 4],
@@ -53,6 +54,7 @@ const SAMPLE_DATASETS = {
   },
   classic: {
     label: 'Classic queue',
+    description: 'The textbook cylinder queue (98, 183, 37, 122, 14, 124, 65, 67) with the head at 53. Shows the textbook result: SJF wins on every score.',
     config: { ...DEFAULT_CONFIG },
     requests: [
       [0, 98, 12], [0, 183, 30], [5, 37, 8], [20, 122, 20],
@@ -61,6 +63,7 @@ const SAMPLE_DATASETS = {
   },
   edge: {
     label: 'Idle gaps, shared cylinders',
+    description: 'Edge cases: a request already under the head (no seek), two requests on the same cylinder, and a gap where the disk sits idle. The small quantum (4) makes RR seek far more.',
     config: { ...DEFAULT_CONFIG, initialHead: 100, timeQuantum: 4 },
     requests: [
       [0, 100, 6], [0, 120, 10], [3, 120, 3], [45, 80, 5], [47, 80, 2],
@@ -114,6 +117,7 @@ const dom = {
   addRequest: $('add-request'),
   clearRequests: $('clear-requests'),
   sampleSelect: $('sample-select'),
+  sampleDescription: $('sample-description'),
   loadSample: $('load-sample'),
   randomCount: $('random-count'),
   generateRandom: $('generate-random'),
@@ -238,6 +242,12 @@ function loadSample(key) {
   setConfig(sample.config);
   setRows(sample.requests);
   onInputsChanged();
+}
+
+/** Shows what the selected sample dataset demonstrates. */
+function updateSampleDescription() {
+  const sample = SAMPLE_DATASETS[dom.sampleSelect.value];
+  dom.sampleDescription.textContent = sample ? sample.description : '';
 }
 
 function randomInt(min, max) {
@@ -432,6 +442,7 @@ function resetSimulator() {
   app.zoomIndex = 0;
   dom.form.querySelector('input[name="algorithm"][value="FCFS"]').checked = true;
   dom.sampleSelect.value = 'mixed';
+  updateSampleDescription();
   dom.speed.value = 4;
   dom.randomCount.value = 8;
   dom.randomCount.removeAttribute('aria-invalid');
@@ -505,7 +516,7 @@ function renderPreview() {
   dom.statHead.textContent = String(initialHead);
   dom.statCurrent.textContent = '–';
   dom.statStatus.textContent = 'Not started';
-  dom.nowText.textContent = 'Press Run simulation to start.';
+  dom.nowText.textContent = 'Press Run simulation in step 01 to start.';
   dom.readyQueue.textContent = '–';
   dom.pendingList.textContent = '–';
   dom.completedList.textContent = '–';
@@ -517,23 +528,23 @@ function describeMoment(state) {
   const result = app.result;
   const seg = state.segment;
   if (state.status === 'completed') {
-    return `All ${result.requests.length} requests completed at t = ${formatNumber(result.makespan)}. Total head movement: ${result.totalHeadMovement} cylinders.`;
+    return `Done. All ${result.requests.length} requests finished at time ${formatNumber(result.makespan)}, and the head moved ${result.totalHeadMovement} cylinders in total.`;
   }
   if (seg.type === 'idle') {
-    return `No request is waiting. The disk is idle at cylinder ${seg.fromCylinder} until the next arrival at t = ${formatNumber(seg.end)}.`;
+    return `Nothing is waiting, so the disk sits idle at cylinder ${seg.fromCylinder} until the next request arrives at time ${formatNumber(seg.end)}.`;
   }
   if (seg.type === 'seek') {
     const distance = Math.abs(seg.toCylinder - seg.fromCylinder);
-    return `Seeking for ${seg.requestId}: ${seg.fromCylinder} → ${seg.toCylinder}, ${distance} cylinders × ${result.config.seekTimePerCylinder} = ${formatNumber(seg.end - seg.start)} time units (t ${formatNumber(seg.start)}–${formatNumber(seg.end)}).`;
+    return `The head is moving from cylinder ${seg.fromCylinder} to ${seg.toCylinder} to reach ${seg.requestId}. That is ${distance} cylinders × ${result.config.seekTimePerCylinder} = ${formatNumber(seg.end - seg.start)} time units (from time ${formatNumber(seg.start)} to ${formatNumber(seg.end)}).`;
   }
   const before = seg.remainingAtStart[seg.requestId];
   const after = formatNumber(before - (seg.end - seg.start));
   const sliceNote = result.algorithm === 'RR'
     ? Number(after) > 0
-      ? ` The quantum expires at t = ${formatNumber(seg.end)} with ${after} units left, so it returns to the back of the queue.`
-      : ` It finishes within this quantum.`
+      ? ` Its time slice ends at time ${formatNumber(seg.end)} with ${after} units of work left, so it goes to the back of the queue.`
+      : ` It finishes within this time slice.`
     : '';
-  return `Serving ${seg.requestId} at cylinder ${seg.fromCylinder} from t = ${formatNumber(seg.start)} to t = ${formatNumber(seg.end)}.${sliceNote}`;
+  return `The head is at cylinder ${seg.fromCylinder}, reading or writing for ${seg.requestId} from time ${formatNumber(seg.start)} to ${formatNumber(seg.end)}.${sliceNote}`;
 }
 
 function renderFrame() {
@@ -768,6 +779,7 @@ function bindEvents() {
     onInputsChanged();
   });
 
+  dom.sampleSelect.addEventListener('change', updateSampleDescription);
   dom.loadSample.addEventListener('click', () => {
     clearErrors();
     loadSample(dom.sampleSelect.value);

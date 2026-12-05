@@ -594,15 +594,31 @@ legend.group-title + * { clear: both; }
 }
 
 .dataset-tools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-areas:
+    "sample random"
+    "sample-desc random-desc";
+  gap: var(--space-3) var(--space-6);
   width: 100%;
 }
 
+.dataset-tools .sample-field { grid-area: sample; }
+.dataset-tools .random-field { grid-area: random; }
+.dataset-tools .sample-description { grid-area: sample-desc; }
+.dataset-tools .random-description { grid-area: random-desc; }
+
 .dataset-tools .inline-field label { color: var(--color-muted); font-weight: 500; }
 .dataset-tools select { width: auto; }
+
+.tool-description {
+  align-self: start;
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-accent);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
 
 .run-bar {
   display: flex;
@@ -782,6 +798,7 @@ legend.group-title + * { clear: both; }
 .key-executing { border-radius: 50%; background: var(--color-accent); }
 .key-completed { border-radius: 50%; background: #B5B5B5; }
 .key-head { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--color-accent); }
+.key-path { width: 1.25rem; height: 7px; background: var(--color-accent-soft); }
 .key-start { width: 0; height: 0.9rem; border-left: 1.5px dashed #9A9A9A; }
 
 .key-line-seek { height: 0; width: 1.25rem; border-top: 1.5px solid var(--color-text); transform: rotate(-25deg); }
@@ -1205,6 +1222,11 @@ legend.group-title + * { clear: both; }
 /* Keep the dataset tools inside the screen on small phones */
 @media (max-width: 520px) {
   .dataset-tools .inline-field { flex: 1 1 100%; min-width: 0; }
+  .dataset-tools {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "sample" "sample-desc" "random" "random-desc";
+  }
+  .dataset-tools .sample-description { margin-bottom: var(--space-2); }
   .dataset-tools select { min-width: 0; }
 }
 

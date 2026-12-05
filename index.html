@@ -74,20 +74,23 @@
             <div class="field-grid">
               <div class="field">
                 <label for="minCylinder">First cylinder</label>
-                <input id="minCylinder" name="minCylinder" type="number" min="0" step="1" inputmode="numeric" aria-describedby="error-minCylinder">
+                <input id="minCylinder" name="minCylinder" type="number" min="0" step="1" inputmode="numeric" aria-describedby="hint-minCylinder error-minCylinder">
+                <p id="hint-minCylinder" class="hint">The lowest cylinder number on the disk.</p>
                 <p id="error-minCylinder" class="field-error" aria-live="polite"></p>
               </div>
               <div class="field">
                 <label for="maxCylinder">Last cylinder</label>
-                <input id="maxCylinder" name="maxCylinder" type="number" min="1" step="1" inputmode="numeric" aria-describedby="error-maxCylinder">
+                <input id="maxCylinder" name="maxCylinder" type="number" min="1" step="1" inputmode="numeric" aria-describedby="hint-maxCylinder error-maxCylinder">
+                <p id="hint-maxCylinder" class="hint">The highest. Every request must be in this range.</p>
                 <p id="error-maxCylinder" class="field-error" aria-live="polite"></p>
               </div>
               <div class="field">
                 <label for="initialHead">Initial head</label>
                 <div class="input-unit">
-                  <input id="initialHead" name="initialHead" type="number" min="0" step="1" inputmode="numeric" aria-describedby="error-initialHead">
+                  <input id="initialHead" name="initialHead" type="number" min="0" step="1" inputmode="numeric" aria-describedby="hint-initialHead error-initialHead">
                   <span class="unit" aria-hidden="true">cyl</span>
                 </div>
+                <p id="hint-initialHead" class="hint">Where the head starts before the first request.</p>
                 <p id="error-initialHead" class="field-error" aria-live="polite"></p>
               </div>
               <div class="field">
@@ -96,7 +99,7 @@
                   <input id="seekTimePerCylinder" name="seekTimePerCylinder" type="number" min="0" step="0.1" inputmode="decimal" aria-describedby="hint-seek error-seekTimePerCylinder">
                   <span class="unit" aria-hidden="true">per cyl</span>
                 </div>
-                <p id="hint-seek" class="visually-hidden">Time units per cylinder moved.</p>
+                <p id="hint-seek" class="hint">Time to move one cylinder. 10 cylinders × 1 = 10 time units.</p>
                 <p id="error-seekTimePerCylinder" class="field-error" aria-live="polite"></p>
               </div>
             </div>
@@ -131,17 +134,22 @@
 
             <div class="request-toolbar">
               <div class="dataset-tools">
-                <div class="inline-field">
+                <div class="inline-field sample-field">
                   <label for="sample-select">Sample</label>
-                  <select id="sample-select"></select>
+                  <select id="sample-select" aria-describedby="sample-description"></select>
                   <button type="button" id="load-sample" class="btn">Load</button>
                 </div>
-                <div class="inline-field">
+                <div class="inline-field random-field">
                   <label for="random-count">Random</label>
-                  <input id="random-count" type="number" min="1" max="30" step="1" value="8" inputmode="numeric" aria-describedby="random-hint">
+                  <input id="random-count" type="number" min="1" max="30" step="1" value="8" inputmode="numeric" aria-describedby="random-hint random-description">
                   <span id="random-hint" class="visually-hidden">Number of random requests to generate, 1 to 30</span>
                   <button type="button" id="generate-random" class="btn">Generate</button>
                 </div>
+                <p id="sample-description" class="tool-description sample-description" aria-live="polite"></p>
+                <p id="random-description" class="tool-description random-description">
+                  Makes brand-new requests with random arrival, cylinder and burst times. It does not use the sample you picked;
+                  it only keeps cylinders inside the range set under Disk.
+                </p>
               </div>
             </div>
           </div>
@@ -163,6 +171,10 @@
         <h2 id="sim-title">Simulation</h2>
         <p id="run-label" class="section-meta">Not run yet</p>
       </div>
+      <p class="section-intro">
+        Press <strong>Run simulation</strong> in step 01, then press <strong>Play</strong> to watch the head move.
+        Use <strong>Step forward</strong> to go one event at a time, or drag the <strong>Timeline</strong> to jump to any moment.
+      </p>
 
       <p id="stale-notice" class="notice" hidden>
         The inputs have changed since this run. Press <strong>Run simulation</strong> to update the results.
@@ -176,6 +188,7 @@
           <li><span class="key key-executing"></span>Seeking or executing</li>
           <li><span class="key key-completed"></span>Completed</li>
           <li><span class="key key-head"></span>Current head</li>
+          <li><span class="key key-path"></span>Head’s path</li>
           <li><span class="key key-start"></span>Initial head</li>
         </ul>
       </div>
@@ -208,7 +221,7 @@
           <div><dt>Current request</dt><dd id="stat-current">–</dd></div>
           <div><dt>Status</dt><dd id="stat-status">Not started</dd></div>
         </dl>
-        <p id="now-text" class="now-text" aria-live="polite">Press Run simulation to start.</p>
+        <p id="now-text" class="now-text" aria-live="polite">Press Run simulation in step 01 to start.</p>
 
         <div class="queues">
           <div class="queue-row"><span class="queue-label">Ready queue</span><span id="ready-queue" class="queue-items">–</span></div>
@@ -224,7 +237,7 @@
                 <th scope="col">Request</th>
                 <th scope="col">Cylinder</th>
                 <th scope="col">State</th>
-                <th scope="col">Remaining burst</th>
+                <th scope="col">Work left</th>
               </tr>
             </thead>
             <tbody id="state-body"></tbody>
