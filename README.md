@@ -4,24 +4,6 @@ An interactive web simulator that shows how disk I/O requests are ordered, and h
 
 Built for an Operating Systems group project with plain HTML, CSS and JavaScript. It has no frameworks, no build step, no backend and no external JavaScript libraries.
 
----
-
-## Group information
-
-> Fill in before submission.
-
-| Name | Student ID | Role / contribution |
-| ---- | ---------- | ------------------- |
-|      |            |                     |
-|      |            |                     |
-|      |            |                     |
-
-Course / unit: \
-Lecturer: \
-Submission date:
-
----
-
 ## Objectives
 
 - Implement FCFS, SJF (non-preemptive) and RR on one consistent disk I/O model.
@@ -96,11 +78,11 @@ All three share one simulation engine (`runSimulation` in `algorithms.js`). The 
 4. **Serve** it: the whole burst for FCFS and SJF, or at most one quantum for RR.
 5. Add any requests that arrived during steps 3–4 to the queue. If an RR request is unfinished, put it at the back.
 
-| Policy | Selection rule | Ties |
-| ------ | -------------- | ---- |
-| FCFS | Earliest arrival | Input order |
-| SJF (non-preemptive) | Shortest burst among arrived requests | Earlier arrival, then input order |
-| RR | Front of a FIFO queue; serve `min(quantum, remaining)` | Arrival order, then input order |
+| Policy               | Selection rule                                           | Ties                              |
+| -------------------- | -------------------------------------------------------- | --------------------------------- |
+| FCFS                 | Earliest arrival                                         | Input order                       |
+| SJF (non-preemptive) | Shortest burst among arrived requests                    | Earlier arrival, then input order |
+| RR                   | Front of a FIFO queue; serve `min(quantum, remaining)` | Arrival order, then input order   |
 
 **FCFS.** It is simple, has no starvation and nothing gets overtaken. It ignores both cylinder position and burst length, so short requests can wait behind long ones (the convoy effect) and the head may zig-zag.
 
@@ -124,16 +106,16 @@ All three share one simulation engine (`runSimulation` in `algorithms.js`). The 
 
 ## Metric formulas
 
-| Metric | Formula |
-| ------ | ------- |
-| Total head movement | Σ \|next head position − previous head position\| |
-| Average head movement | Total head movement ÷ number of completed requests |
-| Total seek time | Total head movement × seek time per cylinder |
-| Turnaround time | Completion time − Arrival time |
-| Response time | Time of first I/O service − Arrival time |
-| Waiting time | Turnaround − Burst time − Seek time attributed to the request |
-| Total completion time | Time the last request completes |
-| Averages | Sum over all requests ÷ number of requests |
+| Metric                | Formula                                                         |
+| --------------------- | --------------------------------------------------------------- |
+| Total head movement   | Σ \|next head position − previous head position\|             |
+| Average head movement | Total head movement ÷ number of completed requests             |
+| Total seek time       | Total head movement × seek time per cylinder                   |
+| Turnaround time       | Completion time − Arrival time                                 |
+| Response time         | Time of first I/O service − Arrival time                       |
+| Waiting time          | Turnaround − Burst time − Seek time attributed to the request |
+| Total completion time | Time the last request completes                                 |
+| Averages              | Sum over all requests ÷ number of requests                     |
 
 Waiting time is time spent in the system **without** receiving seek or I/O service. Time the head spends seeking for *another* request counts as waiting.
 
@@ -147,19 +129,19 @@ The cases below were calculated by hand and checked against the program's output
 
 | Req | Arrival | Cylinder | Burst |
 | --- | ------- | -------- | ----- |
-| P1 | 0 | 60 | 5 |
-| P2 | 0 | 40 | 3 |
-| P3 | 0 | 50 | 4 |
+| P1  | 0       | 60       | 5     |
+| P2  | 0       | 40       | 3     |
+| P3  | 0       | 50       | 4     |
 
 **FCFS:** seek 50→60 (0–10), P1 (10–15), seek 60→40 (15–35), P2 (35–38), seek 40→50 (38–48), P3 (48–52).
 
-| | P1 | P2 | P3 | Average |
-| - | - | - | - | - |
-| Completion | 15 | 38 | 52 | |
-| Turnaround | 15 | 38 | 52 | 35 |
-| Seek time | 10 | 20 | 10 | |
-| Waiting | 0 | 15 | 38 | 17.67 |
-| Response | 10 | 35 | 48 | 31 |
+|            | P1 | P2 | P3 | Average |
+| ---------- | -- | -- | -- | ------- |
+| Completion | 15 | 38 | 52 |         |
+| Turnaround | 15 | 38 | 52 | 35      |
+| Seek time  | 10 | 20 | 10 |         |
+| Waiting    | 0  | 15 | 38 | 17.67   |
+| Response   | 10 | 35 | 48 | 31      |
 
 Total head movement = 10 + 20 + 10 = **40**.
 
@@ -193,20 +175,20 @@ P1 (0, cyl 0, burst 10), P2 (2, cyl 5, burst 8), P3 (4, cyl 5, burst 1). P1 is n
 
 | Req | Arrival | Cylinder | Burst |
 | --- | ------- | -------- | ----- |
-| P1 | 0 | 98 | 45 |
-| P2 | 2 | 104 | 8 |
-| P3 | 5 | 60 | 20 |
-| P4 | 10 | 65 | 4 |
-| P5 | 30 | 124 | 30 |
-| P6 | 40 | 120 | 6 |
-| P7 | 70 | 37 | 12 |
-| P8 | 75 | 40 | 3 |
+| P1  | 0       | 98       | 45    |
+| P2  | 2       | 104      | 8     |
+| P3  | 5       | 60       | 20    |
+| P4  | 10      | 65       | 4     |
+| P5  | 30      | 124      | 30    |
+| P6  | 40      | 120      | 6     |
+| P7  | 70      | 37       | 12    |
+| P8  | 75      | 40       | 3     |
 
-| Algorithm | Head movement | Avg waiting | Avg turnaround | Avg response | Total completion |
-| --------- | ------------- | ----------- | -------------- | ------------ | ---------------- |
-| FCFS | **249** | **152.5** | **199.63** | 183.63 | **377** |
-| SJF | 353 | 178.25 | 238.38 | 222.38 | 481 |
-| RR (q = 10) | 533 | 249.13 | 331.75 | **141.5** | 661 |
+| Algorithm   | Head movement | Avg waiting     | Avg turnaround   | Avg response    | Total completion |
+| ----------- | ------------- | --------------- | ---------------- | --------------- | ---------------- |
+| FCFS        | **249** | **152.5** | **199.63** | 183.63          | **377**    |
+| SJF         | 353           | 178.25          | 238.38           | 222.38          | 481              |
+| RR (q = 10) | 533           | 249.13          | 331.75           | **141.5** | 661              |
 
 SJF order: P1 → P8 → P4 → P6 → P2 → P7 → P3 → P5. This dataset shows that SJF is not always best. Seeking takes about 66% of the time, and SJF's order sends the head further. RR has the best response time but the most head movement.
 
@@ -216,16 +198,16 @@ FCFS: P1 is served 0–6 with no seek (it is on the initial cylinder). Then seek
 
 ### Invalid input checks
 
-| Input | Expected message |
-| ----- | ---------------- |
-| Arrival −1 | Arrival time must be a whole number of 0 or more. |
-| Burst 0 or negative | Burst time must be a whole number greater than 0. |
-| Cylinder 300 (range 0–199) | Cylinder must be between 0 and 199. |
-| Initial head 250 or empty | Initial head position must be between 0 and 199 / must be a whole number. |
-| Quantum 0 (RR selected, or Compare) | The time quantum must be a whole number greater than 0. |
-| Seek time −1 | Seek time per cylinder must be a number of 0 or more. |
-| Last cylinder ≤ first cylinder | The last cylinder must be greater than the first cylinder. |
-| No requests | Add at least one disk I/O request before running the simulation. |
+| Input                               | Expected message                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| Arrival −1                         | Arrival time must be a whole number of 0 or more.                         |
+| Burst 0 or negative                 | Burst time must be a whole number greater than 0.                         |
+| Cylinder 300 (range 0–199)         | Cylinder must be between 0 and 199.                                       |
+| Initial head 250 or empty           | Initial head position must be between 0 and 199 / must be a whole number. |
+| Quantum 0 (RR selected, or Compare) | The time quantum must be a whole number greater than 0.                   |
+| Seek time −1                       | Seek time per cylinder must be a number of 0 or more.                     |
+| Last cylinder ≤ first cylinder     | The last cylinder must be greater than the first cylinder.                |
+| No requests                         | Add at least one disk I/O request before running the simulation.          |
 
 ### Properties checked automatically
 
