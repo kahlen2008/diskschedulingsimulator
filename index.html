@@ -346,103 +346,113 @@
         <h2 id="learn-title">How it works</h2>
       </div>
 
-      <div class="learn-columns">
-        <div>
-          <h3>Key concepts</h3>
-          <dl class="glossary">
-            <dt>Disk scheduling</dt>
-            <dd>The operating system decides the order in which waiting disk I/O requests are served. The order changes how far the head travels and how long each request waits.</dd>
-            <dt>Cylinder</dt>
-            <dd>The set of tracks at the same distance from the centre of every platter. The head can reach all of them without moving, so a disk position is given as a cylinder number (0–199 by default).</dd>
-            <dt>Why head movement matters</dt>
-            <dd>Moving the head is mechanical and slow compared with electronics. The more cylinders it crosses, the longer requests take.</dd>
-            <dt>Seek time</dt>
-            <dd>Time to move the head to the target cylinder. Here: distance in cylinders × seek time per cylinder.</dd>
-            <dt>Arrival time</dt>
-            <dd>When a request reaches the disk queue. A request cannot be sought or served before it arrives.</dd>
-            <dt>Burst time</dt>
-            <dd>How long the request needs the disk once the head is in position (its I/O service duration).</dd>
-            <dt>Waiting time</dt>
-            <dd>Time spent in the system without being sought or served.</dd>
-            <dt>Turnaround time</dt>
-            <dd>Total time from arrival to completion.</dd>
-            <dt>Response time</dt>
-            <dd>Time from arrival until the request first receives I/O service.</dd>
-            <dt>Time quantum (time slice)</dt>
-            <dd>The longest continuous I/O service a request can get in Round Robin before it goes to the back of the queue. It is also called a time slice. A request that finishes early gives up the rest of its slice; one that needs more waits for another turn. The quantum limits service time only, not seek time.</dd>
-            <dt>Starvation</dt>
-            <dd>A request waits for a very long time, possibly forever, because the scheduler keeps choosing other requests. Long requests can starve under SJF if short ones keep arriving.</dd>
-            <dt>Fairness</dt>
-            <dd>How evenly the disk is shared. A fair scheduler avoids letting any request wait much longer than the others.</dd>
+      <p class="learn-lead">
+        The disk head can only be in one place at a time. When several requests are waiting, the scheduler decides
+        <strong>who goes next</strong>. Every request needs two things: a <strong>seek</strong> (moving the head to its cylinder)
+        and its <strong>service</strong> (reading or writing for its burst time).
+      </p>
+
+      <h3 class="learn-title">The three algorithms</h3>
+      <div class="algo-grid">
+        <article class="algo">
+          <h4>FCFS <span>First Come, First Served</span></h4>
+          <p class="algo-rule">Serve requests in the order they arrive.</p>
+          <dl>
+            <dt>Interrupts?</dt><dd>No. Each request finishes before the next starts.</dd>
+            <dt>Good</dt><dd>Simple and predictable. Nobody is overtaken, so nobody starves.</dd>
+            <dt>Bad</dt><dd>Short jobs get stuck behind long ones (the convoy effect). The head may zig-zag.</dd>
+            <dt>Ties</dt><dd>The request entered first in the table.</dd>
+          </dl>
+        </article>
+        <article class="algo">
+          <h4>SJF <span>Shortest Job First</span></h4>
+          <p class="algo-rule">Serve the waiting request with the shortest burst time.</p>
+          <dl>
+            <dt>Interrupts?</dt><dd>No (non-preemptive). Once started, a request runs to the end.</dd>
+            <dt>Good</dt><dd>Usually the lowest average waiting time.</dd>
+            <dt>Bad</dt><dd>Long requests can starve. It ignores where requests are on the disk.</dd>
+            <dt>Ties</dt><dd>Earlier arrival, then table order.</dd>
+          </dl>
+        </article>
+        <article class="algo">
+          <h4>RR <span>Round Robin</span></h4>
+          <p class="algo-rule">Take turns: each request gets one time slice, then goes to the back of the queue.</p>
+          <dl>
+            <dt>Interrupts?</dt><dd>Yes, when the time quantum runs out (seeks are never cut short).</dd>
+            <dt>Good</dt><dd>Fair, with the fastest first response. No starvation.</dd>
+            <dt>Bad</dt><dd>Switching back and forth adds extra seeks, so total time usually grows.</dd>
+            <dt>Ties</dt><dd>New arrivals join the queue before a request that was just interrupted.</dd>
+          </dl>
+        </article>
+      </div>
+      <p class="adapted-note">
+        <strong>Note:</strong> SJF and Round Robin are normally CPU scheduling algorithms. Here they are applied to disk I/O:
+        the “job length” is the burst time, and the head must seek to a request’s cylinder before serving it.
+      </p>
+
+      <h3 class="learn-title">Key words</h3>
+      <div class="concept-grid">
+        <div class="concept-group">
+          <h4>The disk</h4>
+          <dl>
+            <dt>Cylinder</dt><dd>A position on the disk, numbered&nbsp;0–199.</dd>
+            <dt>Head</dt><dd>The arm that moves to a cylinder to read or write.</dd>
+            <dt>Seek time</dt><dd>Time to move the head: distance × seek time per cylinder.</dd>
           </dl>
         </div>
-
-        <div>
-          <h3>The three algorithms</h3>
-          <p class="adapted-note">
-            SJF and Round Robin are CPU scheduling algorithms. This project adapts them to disk I/O as required by the brief:
-            “job length” is the I/O burst time, and the head must seek to a request’s cylinder before serving it.
-            They are not replaced by disk algorithms such as SSTF or SCAN.
-          </p>
-
-          <article class="algorithm-note">
-            <h4>First Come, First Served (FCFS)</h4>
-            <p><strong>How it works.</strong> Requests are served in arrival order. Each request completes before the next one starts.</p>
-            <p><strong>Advantages.</strong> Simple, predictable and fair in the sense that no request is overtaken. No starvation.</p>
-            <p><strong>Disadvantages.</strong> Ignores both cylinder position and burst time, so the head may zig-zag across the disk and short requests may wait behind long ones (the convoy effect).</p>
-            <p><strong>In this simulation.</strong> Earliest arrival first; ties go to the request entered first in the table. Seek, then serve the whole burst.</p>
-          </article>
-
-          <article class="algorithm-note">
-            <h4>Shortest Job First (SJF), non-preemptive</h4>
-            <p><strong>How it works.</strong> Whenever the disk becomes free, choose the waiting request with the shortest burst time and run it to completion.</p>
-            <p><strong>Advantages.</strong> Minimises average waiting time when service time dominates and all requests are available together.</p>
-            <p><strong>Disadvantages.</strong> Needs burst times in advance, can starve long requests, and ignores cylinder position, so seek time may grow.</p>
-            <p><strong>In this simulation.</strong> Only requests that have arrived are considered. Ties: earlier arrival, then input order. Shortest job means shortest burst, not shortest seek distance (that would be SSTF).</p>
-          </article>
-
-          <article class="algorithm-note">
-            <h4>Round Robin (RR)</h4>
-            <p><strong>How it works.</strong> Requests wait in a first-in, first-out queue. Each turn, the request at the front gets at most one time quantum (time slice) of service. If it is unfinished, it goes to the back of the queue.</p>
-            <p><strong>Advantages.</strong> Shares the disk fairly, gives every request an early first response and prevents starvation.</p>
-            <p><strong>Disadvantages.</strong> Switching between requests at different cylinders causes repeated seeks, so head movement and total time usually increase. A quantum that is too small makes this worse; a very large quantum turns RR into FCFS.</p>
-            <p><strong>In this simulation.</strong> The quantum limits I/O service only; a seek is never cut short. Requests that arrive during a slice, or exactly when it ends, join the queue before the preempted request.</p>
-          </article>
+        <div class="concept-group">
+          <h4>A request</h4>
+          <dl>
+            <dt>Arrival time</dt><dd>When the request joins the queue.</dd>
+            <dt>Cylinder</dt><dd>Where its data is.</dd>
+            <dt>Burst time</dt><dd>How long it needs once the head is there.</dd>
+          </dl>
+        </div>
+        <div class="concept-group">
+          <h4>The scores</h4>
+          <dl>
+            <dt>Waiting time</dt><dd>Time spent doing nothing in the queue.</dd>
+            <dt>Turnaround time</dt><dd>From arriving to finishing.</dd>
+            <dt>Response time</dt><dd>From arriving to first being served.</dd>
+          </dl>
+        </div>
+        <div class="concept-group">
+          <h4>Fairness</h4>
+          <dl>
+            <dt>Time quantum</dt><dd>Also called a time slice: the most service a request gets per turn in Round Robin.</dd>
+            <dt>Starvation</dt><dd>A request keeps getting skipped and waits a very long time.</dd>
+            <dt>Fairness</dt><dd>How evenly the disk is shared between requests.</dd>
+          </dl>
         </div>
       </div>
 
       <div class="learn-columns">
         <div>
-          <h3>Modelling assumptions</h3>
-          <ol class="assumptions">
-            <li>Each request has an ID, arrival time, target cylinder and burst time (I/O service duration).</li>
-            <li>One head serves one request at a time. Before serving a request, the head seeks to its cylinder.</li>
-            <li>Seek time = |target − current cylinder| × seek time per cylinder (default 1). Seeking to the current cylinder takes no time.</li>
-            <li>Head movement is non-preemptive: once a seek starts, it finishes.</li>
-            <li>The scheduler only picks requests that have arrived. A request arriving at exactly the current time counts as arrived.</li>
-            <li>If no request is waiting, the disk is idle at its current cylinder until the next arrival.</li>
-            <li>Requests that arrive during a seek or a service period join the queue and are considered at the next decision.</li>
-            <li>The Round Robin quantum applies to I/O service time only. Resuming a request at a different cylinder needs another seek, attributed to that request.</li>
-            <li>Requests with the same cylinder are separate requests. If the head is already there, no seek is needed.</li>
-            <li>All times are in abstract simulated time units. The animation speed changes playback only, never the results.</li>
-          </ol>
+          <h3 class="learn-title">Formulas</h3>
+          <table class="formula-table">
+            <tbody>
+              <tr><th scope="row">Head movement</th><td>Sum of |next cylinder − current cylinder|</td></tr>
+              <tr><th scope="row">Seek time</th><td>Head movement × seek time per cylinder</td></tr>
+              <tr><th scope="row">Turnaround</th><td>Completion − Arrival</td></tr>
+              <tr><th scope="row">Response</th><td>First service − Arrival</td></tr>
+              <tr><th scope="row">Waiting</th><td>Turnaround − Burst − own seek time</td></tr>
+              <tr><th scope="row">Average</th><td>Total ÷ number of requests</td></tr>
+            </tbody>
+          </table>
+          <p class="formula-note">Time the head spends seeking for <em>another</em> request counts as waiting.</p>
         </div>
 
         <div>
-          <h3>Formulas</h3>
-          <dl class="formulas">
-            <dt>Total head movement</dt><dd>Σ |next head position − previous head position|</dd>
-            <dt>Average head movement</dt><dd>Total head movement ÷ number of completed requests</dd>
-            <dt>Total seek time</dt><dd>Total head movement × seek time per cylinder</dd>
-            <dt>Turnaround time</dt><dd>Completion time − Arrival time</dd>
-            <dt>Response time</dt><dd>Time of first I/O service − Arrival time</dd>
-            <dt>Waiting time</dt><dd>Turnaround time − Burst time − Seek time attributed to the request</dd>
-            <dt>Total completion time</dt><dd>Time at which the last request completes</dd>
-            <dt>Averages</dt><dd>Sum over all requests ÷ number of requests</dd>
-          </dl>
-          <p class="formula-note">
-            Waiting time does not include seek time or service time. Time spent seeking for another request counts as waiting.
-          </p>
+          <h3 class="learn-title">Simulation rules</h3>
+          <ul class="rules">
+            <li>One head, one request at a time.</li>
+            <li>Before serving, the head seeks to the request’s cylinder.</li>
+            <li>A seek always finishes once it starts.</li>
+            <li>Only requests that have already arrived can be picked.</li>
+            <li>If nothing is waiting, the disk stays idle until the next arrival.</li>
+            <li>Round Robin’s quantum limits service time, not seek time.</li>
+            <li>Times are in simulated units. The speed slider only changes the animation.</li>
+          </ul>
         </div>
       </div>
     </section>
